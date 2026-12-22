@@ -1,0 +1,52 @@
+name: EggTunnel staged Eggress dependency rehearsal
+on:
+  push:
+    branches: [work/pqc-eggress-upstream-rehearsal]
+    paths: [.github/workflows/pqc-eggress-rehearsal.yml]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: edc59c2acb229c7fee20404cb32e2cda13aef5da
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87
+        with:
+          toolchain: "1.89.0"
+      - name: Temporarily resolve the exact upstream candidate (not a release dependency)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("Cargo.toml")
+          s = p.read_text()
+          names = ["core", "relay", "transport-tls", "transport-quic", "protocol-websocket", "outbound"]
+          for name in names:
+              pattern = r'(?m)^(eggress-' + name + r' = )(.+)$'
+              def replace(m):
+                  value = m.group(2)
+                  prefix = 'git = "https://github.com/eggstack/eggress.git", rev = "94106863883144006c3c9c586c72d44f7ef424c7"'
+                  if value == '"=1.0.8"':
+                      return m.group(1) + "{ " + prefix + " }"
+                  assert 'version = "=1.0.8"' in value
+                  return m.group(1) + value.replace('version = "=1.0.8"', prefix)
+              s, count = re.subn(pattern, replace, s)
+              assert count == 1, name
+          p.write_text(s)
+          PY
+          git diff -- Cargo.toml
+          cargo update --workspace
+          cargo tree -p eggtunnel --all-features | grep 'eggress-' | sort -u
+      - name: Compile current consumer entry points using staged APIs
+        run: |
+          cargo check --locked --workspace --all-targets --all-features
+          cargo check --locked -p eggtunnel --no-default-features --features client,tls
+          cargo check --locked -p eggtunnel --no-default-features --features server,tls,quic-server
+      - name: Test existing local client and server unit contract
+        run: cargo test --locked -p eggtunnel --lib --all-features -- --test-threads=1
+      - name: Compile with opt-in upstream PQC feature (does not select transport policy)
+        run: cargo check --locked -p eggtunnel --all-features --features eggress-transport-tls/pqc,eggress-transport-quic/pqc
