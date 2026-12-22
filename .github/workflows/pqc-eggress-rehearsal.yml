@@ -19,6 +19,7 @@ jobs:
           toolchain: "1.89.0"
       - name: Temporarily resolve the exact upstream candidate (not a release dependency)
         run: |
+          cargo update -p spki@0.8.0 --precise 0.8.1
           python3 - <<'PY'
           from pathlib import Path
           import re
