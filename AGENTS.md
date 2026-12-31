@@ -8,7 +8,7 @@ Rust workspace (resolver 2, edition 2024, rust-version 1.89, `--locked` builds):
 - `crates/eggtunnel/src/lib.rs` — embeddable library; uses caller's Tokio runtime, installs no runtime/tracing state. Modules: `client.rs` + `client/`, `server.rs` + `server/`, `common.rs`, `endpoint.rs`, `pem.rs` (`mtls`), `wire_io.rs`.
 - `crates/eggtunnel-cli/src/main.rs` — binary `eggtunnel` (`publish = false` crate): `eggtunnel check|client|server <config>` plus `version`.
 - `examples/*.toml`, `docs/CONFIGURATION.md` — canonical TOML shapes. `docs/PROTOCOL.md` (wire), `docs/SECURITY.md`, `docs/SUPPORT.md` (transport matrix), `docs/OPERATIONS.md`, `docs/API.md` + `docs/EMBEDDING.md` (library surface), `docs/DISTRIBUTION.md` (release) are authoritative for behavior. `CHANGELOG.md` records the released lines.
-- Dependency direction: proto <- eggtunnel library <- CLI / embedders; generic relay/transport comes from `eggress-*` adapters (pinned `=` in root `Cargo.toml` — a bump touches `Cargo.lock`, docs, `AGENTS.md`, and `architecture/` together).
+- Dependency direction: proto <- eggtunnel library <- CLI / embedders; generic relay/transport comes from `eggress-*` adapters (pinned `=1.0.14` in root `Cargo.toml` — a bump touches `Cargo.lock`, docs, `AGENTS.md`, and `architecture/` together).
 
 ## Verify (mirror CI order)
 

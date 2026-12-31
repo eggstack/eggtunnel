@@ -71,9 +71,9 @@ dependencies = [
 
 [[package]]
 name = "eggress-core"
-version = "1.0.8"
+version = "1.0.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b60c0f191c351fd9814190b4b18c20b3e93cda2c014a4a9b2ccc4d463b77cb22"
+checksum = "9108428cf40b38049634b69171b61b8a60b9683dbf0e160e3f9fc3e77f5d91d9"
 dependencies = [
  "bytes",
  "eggress-relay",
@@ -91,18 +91,18 @@ dependencies = [
 
 [[package]]
 name = "eggress-relay"
-version = "1.0.8"
+version = "1.0.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a041efae61fefdd9f32350f918896f982d663298eda4739b3fe5fbf9d87a4586"
+checksum = "6fe43c20a4c0c06fcc7e2e83b7416bde86d46606894371416efe76e33cc0941d"
 dependencies = [
  "tokio",
 ]
 
 [[package]]
 name = "eggress-transport-tls"
-version = "1.0.8"
+version = "1.0.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7473274e70ba449bd64eedb156bfb2cb6d87a917ca0cededc6239ef73a9324ff"
+checksum = "5829d35c800cf10f1cbae7a5efa757417f8d6634b3a263b547bc82103f83c9d3"
 dependencies = [
  "bytes",
  "eggress-core",
@@ -117,9 +117,9 @@ dependencies = [
 
 [[package]]
 name = "eggress-uri"
-version = "1.0.8"
+version = "1.0.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0703337615177ae5533a7e222d291c5fdf95201c0ce896859968f94f435975eb"
+checksum = "2ac772fd01b7fde889736d4111ef870a0ddca145692a0777f807b4d21ec0ee9b"
 dependencies = [
  "serde",
  "thiserror",

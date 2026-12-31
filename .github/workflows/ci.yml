@@ -65,7 +65,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
       - run: cargo tree --locked -p eggtunnel --no-default-features --features client,tls -e normal > /tmp/client-tree.txt
-      - run: '! grep -E "eggress-(transport-quic|protocol-websocket|outbound)|eggress-protocol-reverse|tokio-tungstenite" /tmp/client-tree.txt'
+      - run: '! grep -E "eggress-(transport-quic|protocol-websocket|outbound|transport-ssh)|eggress-protocol-reverse|tokio-tungstenite|russh|eggnet-tls|aws-lc-rs" /tmp/client-tree.txt'
+      - run: cargo tree --locked -p eggtunnel --no-default-features --features client,tls,outbound-proxy -e normal > /tmp/outbound-client-tree.txt
+      - run: '! grep -E "eggress-transport-ssh|russh|eggnet-tls|aws-lc-rs" /tmp/outbound-client-tree.txt'
       - run: cargo tree --locked -p eggtunnel --no-default-features --features client,tls,quic-client -e normal > /tmp/quic-client-tree.txt
       - run: '! grep -E "eggress-protocol-websocket|eggress-outbound|tokio-tungstenite" /tmp/quic-client-tree.txt'
       - run: cargo tree --locked -p eggtunnel --no-default-features --features client,tls,quic-client -e features -i eggtunnel > /tmp/quic-client-features.txt

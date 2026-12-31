@@ -45,7 +45,7 @@ Remaining narrow gaps after transport qualification:
   application relay does not observe a TCP-style write-half-close.
 - Multi-hop chains are qualified through one SOCKS5+HTTP CONNECT integration
   test that covers the canonical `__`-separated pproxy URI syntax. Additional
-  protocol combinations are unverified beyond the Eggress 1.0.8 public API's
+  protocol combinations are unverified beyond the Eggress 1.0.14 public API's
   typed compatibility layer.
 
 No other correctness or security gaps remain open against the

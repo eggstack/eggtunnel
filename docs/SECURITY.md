@@ -58,14 +58,17 @@ the client still validates the server name and either system or configured
 roots. No enrollment or revocation service is included. Client private-key
 buffers are redacted and zeroized on drop on a best-effort basis.
 
-The ordinary TLS profile uses Eggress 1.0.8. Its public configuration builders
-install the Rustls ring provider as the process default if no provider has
-been set; Eggtunnel does not install a runtime or tracing subscriber.
+The ordinary TLS profile uses Eggress 1.0.14. Its legacy configuration
+builders select the classical Rustls ring provider explicitly, without installing
+a process-wide provider. Eggtunnel does not install a runtime or tracing
+subscriber. Eggress exposes opt-in hybrid policies, but Eggtunnel does not
+enable or use those policies in this dependency update.
 
-The optional QUIC profile uses Eggress 1.0.8 with platform certificate roots
-and verified SNI. The adapter currently has no custom-root or client-certificate
-configuration, so QUIC rejects custom CA and mTLS settings instead of ignoring
-them. QUIC still requires the bearer token inside its encrypted control stream.
+The optional QUIC profile uses Eggress 1.0.14 with platform certificate roots
+and verified SNI. Eggtunnel does not expose a custom QUIC TLS override or
+client-certificate configuration, so QUIC still rejects custom CA and mTLS
+settings instead of ignoring them. QUIC still requires the bearer token inside
+its encrypted control stream.
 Pre-session UDP/TLS handshake work runs inside the eggress-transport-quic
 adapter before Eggtunnel's authenticated-session semaphore is acquired.
 Eggress bounds its per-connection task fan-out at

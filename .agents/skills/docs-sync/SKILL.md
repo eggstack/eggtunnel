@@ -88,8 +88,8 @@ Each of these appears in more than one place. Edit all of them together:
   opt-in soak/fuzz set, not dead tests), CLI bin 16, CLI integration 7,
   proto 11.
 - Re-derive feature/CI/release facts from the manifests and workflows:
-  `feature-slices` has 14 matrix entries, CI has 4 jobs, `Cargo.lock` has 230
-  packages.
+  `feature-slices` has 14 matrix entries, CI has 4 jobs, `Cargo.lock` has 339
+  packages including unselected optional dependencies.
 - When a doc-only change touches no Rust/TOML/workflow file, say so instead of
   running the full build gate — but do re-run it if any code, manifest, CI, or
   script changed.

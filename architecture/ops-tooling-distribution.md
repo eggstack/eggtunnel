@@ -33,7 +33,7 @@ Top level (`/`, see directory read):
 | Path | What it owns | Key review anchor |
 |---|---|---|
 | `Cargo.toml` | Workspace root: resolver 2, 3 members, shared `[workspace.package]` + `[workspace.dependencies]` | `Cargo.toml:1-35` |
-| `Cargo.lock` | Locked graph (230 packages at review time); exact Eggress checksums | `Cargo.lock` (eg. `eggress-transport-tls 1.0.8` checksum block) |
+| `Cargo.lock` | Locked graph (339 packages including unselected optional dependencies); exact Eggress checksums | `Cargo.lock` (eg. `eggress-transport-tls 1.0.14` checksum block) |
 | `crates/eggtunnel-proto/` | Runtime-neutral wire DTOs + codec; published to crates.io | `crates/eggtunnel-proto/Cargo.toml:1-19` |
 | `crates/eggtunnel/` | Embeddable library; feature-gated client/server/transports; published to crates.io | `crates/eggtunnel/Cargo.toml:1-48` |
 | `crates/eggtunnel-cli/` | Private binary (`publish = false`); all-features consumer of the library | `crates/eggtunnel-cli/Cargo.toml:1-22` |
@@ -254,7 +254,7 @@ the archive's `LICENSE-MIT` plus upstream package metadata.
 ### 4.1 `Cargo.lock`
 
 - 230 locked dependencies at review time; every Eggress crate pinned to
-  `1.0.8` with registry checksums (eg. `eggress-transport-tls 1.0.8`).
+  `1.0.14` with registry checksums (eg. `eggress-transport-tls 1.0.14`).
 - CI and release both build with `--locked` (`ci.yml:16-20`,
   `release.yml:36`), so a lockfile drift fails loudly rather than resolving
   silently.
@@ -302,32 +302,33 @@ GPL/AGPL/LGPL as a sole license**.
   gap: only the `licenses` check runs — `advisories`, `bans`, and `sources` are not
   invoked (advisory coverage comes from `cargo audit` instead).
 
-### 4.3 Eggress `=1.0.8` pinning rationale
+### 4.3 Eggress `=1.0.14` pinning rationale
 
 Root pins (`Cargo.toml:22-27`):
 
 ```toml
-eggress-core = "=1.0.8"
-eggress-relay = "=1.0.8"
-eggress-transport-tls = "=1.0.8"
-eggress-transport-quic = { version = "=1.0.8", default-features = false }
-eggress-protocol-websocket = { version = "=1.0.8", default-features = false }
-eggress-outbound = { version = "=1.0.8", default-features = false, features = ["pproxy-compat"] }
+eggress-core = "=1.0.14"
+eggress-relay = "=1.0.14"
+eggress-transport-tls = "=1.0.14"
+eggress-transport-quic = { version = "=1.0.14", default-features = false }
+eggress-protocol-websocket = { version = "=1.0.14", default-features = false }
+eggress-outbound = { version = "=1.0.14", default-features = false, features = ["pproxy-compat"] }
 ```
 
 Why exact (`=`) rather than caret:
 
-- The subsystem roadmap records `1.0.8` as the inspected integration baseline:
+- The subsystem roadmap records `1.0.8` as the original inspected integration baseline:
   "The TLS, relay, and core stream APIs were inspected before adding
   dependencies" (`plans/subsystems/reverse-session-roadmap.md:103`), and the
   registry restates the direction — Eggtunnel is a thin reverse-session layer,
   generic byte relay uses the Eggress boundary, optional components stay
   feature-gated, `eggress-embed` is not the boundary, Synvoid/i2pr are
   references only (`plans/registry.md:71-77`).
-- `SECURITY.md:61-63` documents the consequence: the TLS profile installs the
-  Rustls ring provider as process default if unset, and the QUIC adapter's
-  limits (platform roots only, no custom CA/mTLS) are inherited constraints,
-  not Eggtunnel choices. Exact pinning makes such inherited behavior changes
+- `SECURITY.md` documents the current boundary: the ordinary TLS profile
+  selects a local classical ring provider. Eggress exposes explicit hybrid
+  APIs, but Eggtunnel has not enabled them or exposed the custom QUIC TLS
+  override; its configured trust and supported transport combinations remain
+  unchanged. Exact pinning makes such inherited behavior changes
   explicit upgrades rather than silent semver drift.
 - Narrow crates + `default-features = false` where it matters
   (`Cargo.toml:25-27`, `crates/eggtunnel/Cargo.toml:29-34`) plus the M006
@@ -370,7 +371,7 @@ Doc-vs-code consistency risks (check these first in any behavior change):
    CONFIGURATION + SECURITY + SUPPORT + API. A new allowed combination needs a
    code change, a `check` change, and four doc edits.
 3. **Eggress version** appears in `Cargo.toml`, `Cargo.lock`, CONFIGURATION
-   (`1.0.8` URI families), SECURITY (adapter limits), and roadmap §3. Pin bump
+   (`1.0.14` URI families), SECURITY (adapter limits), and roadmap §3. Pin bump
    = update all five.
 4. **Release target table** is duplicated in DISTRIBUTION and SUPPORT with
    different emphasis (policy vs evidence). M006 kept them in sync via the
