@@ -15,7 +15,7 @@ against the current tree.
   version are independent. Never conflate `0.2.0` with wire `1.1`.
 - Dependency direction: `eggtunnel-proto` ← `eggtunnel` library ←
   CLI / embedders. Generic relay/transport primitives come from the
-  `eggress-* =1.0.8` adapters, which Eggtunnel does not reimplement.
+  `eggress-* =1.0.14` adapters, which Eggtunnel does not reimplement.
 
 ## Repository map
 
@@ -52,7 +52,7 @@ architecture/  this directory — review deep dives
 | 2 | Shared core | `common.rs` (714), `endpoint.rs` (183), `pem.rs` (64) | [common-core.md](common-core.md) |
 | 3 | Reverse-session client | `client.rs` (1238) + `client/` (7 modules) | [client.md](client.md) |
 | 4 | Reverse-session server | `server.rs` (353) + `server/` (8 modules) | [server.md](server.md) |
-| 5 | Wire I/O + transports | `wire_io.rs` (209), Eggress `=1.0.8` | [transports-wire-io.md](transports-wire-io.md) |
+| 5 | Wire I/O + transports | `wire_io.rs` (209), Eggress `=1.0.14` | [transports-wire-io.md](transports-wire-io.md) |
 | 6 | CLI + config + embedding | CLI `main.rs` (1548), facade `lib.rs` (35) | [cli-config-ops.md](cli-config-ops.md) |
 | 7 | Ops, tooling, distribution | `scripts/`, `.github/`, `install.sh`, `docs/`, `plans/` | [ops-tooling-distribution.md](ops-tooling-distribution.md) |
 
@@ -209,7 +209,7 @@ the only party that binds. `server.rs` is the coordinator; the runtime lives in
   (`socks5://a:1080__http://b:8080`), URI userinfo auth, env-var credentials,
   redacted diagnostics, and typed failures with **no silent direct fallback**.
   WSS-over-proxy is the one allowed composition.
-- Eggress is pinned `=1.0.8` and supplies generic primitives; Eggtunnel owns the
+- Eggress is pinned `=1.0.14` and supplies generic primitives; Eggtunnel owns the
   reverse-session behavior on top.
 
 ## 6. CLI + config + embedding API
@@ -260,9 +260,9 @@ the only party that binds. `server.rs` is the coordinator; the runtime lives in
   quic/websocket/outbound deps).
 - Test volume on the current tree: library **134** passed + 3 ignored (opt-in
   soak/fuzz), CLI bin **16**, CLI integration **7**, proto **11**.
-- Supply chain: Eggress pinned `=1.0.8`, `deny.toml` enforces permissive-only
+- Supply chain: Eggress pinned `=1.0.14`, `deny.toml` enforces permissive-only
   licenses (GPL/AGPL/LGPL denied; 10-entry allow, 4 clarifies), and
-  `Cargo.lock` carries 230 packages. `THIRD_PARTY_NOTICES.md` is a per-release
+  `Cargo.lock` carries 339 packages (including unselected optional dependencies). `THIRD_PARTY_NOTICES.md` is a per-release
   generated artifact and is not committed.
 - `plans/closure/` records are **immutable historical evidence** — never rewrite
   a closed milestone, only add a new record. `docs/` guides are living.

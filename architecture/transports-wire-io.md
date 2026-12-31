@@ -3,7 +3,7 @@
 Back to [Architecture Overview](overview.md) §5. This file is the review-oriented
 deep dive for `crates/eggtunnel/src/wire_io.rs` and the feature-gated transport
 stack (TCP+TLS baseline, QUIC, WebSocket/WSS, outbound proxy) built on pinned
-Eggress 1.0.8 primitives.
+Eggress 1.0.14 primitives.
 
 Primary sources (line anchors are load-bearing for review):
 
@@ -158,7 +158,7 @@ pub(crate) async fn write_boxed(stream: &mut BoxStream, message: &Message) -> Re
 
 `read_boxed` / `write_boxed` are one-line delegates to `read_message` /
 `write_message`, but the type is the point: `BoxStream` (from
-`eggress-core = "=1.0.8"`, `Cargo.toml:23`) is the **single control-plane I/O
+`eggress-core = "=1.0.14"`, `Cargo.toml:23`) is the **single control-plane I/O
 type** across all transports. Every handshake path converges on it:
 
 - Baseline / mTLS: `Box::new(tcp)` → `tls_accept` / `tls_connect` returns a
@@ -283,9 +283,9 @@ Notes:
   `client/reconnect.rs:436-442`). The insecure
   path is reachable only via `start_quic_insecure_for_test`
   (`client.rs:391-410`).
-- Workspace pins every Eggress crate to exactly `=1.0.8`
+- Workspace pins every Eggress crate to exactly `=1.0.14`
   (`Cargo.toml:23-28`; `Cargo.lock` confirms `eggress-core/-relay/
-  -transport-tls/-transport-quic/-protocol-websocket/-outbound 1.0.8`).
+  -transport-tls/-transport-quic/-protocol-websocket/-outbound 1.0.14`).
   `tokio-tungstenite 0.26.2` (`Cargo.toml:29`), `rustls 0.23` (`ring`, `std`,
   `tls12`) (`Cargo.toml:30`), `tokio-rustls 0.26` (`ring`, `tls12`)
   (`Cargo.toml:31`) are also pinned in the workspace.
@@ -333,20 +333,18 @@ Notes:
 ### 3.2 TLS properties relevant to review
 
 - **Builders are Eggress-owned.** `TlsClientConfigBuilder` /
-  `TlsServerConfigBuilder` come from `eggress-transport-tls 1.0.8`. Eggtunnel
+  `TlsServerConfigBuilder` come from `eggress-transport-tls 1.0.14`. Eggtunnel
   never constructs `rustls::{Client,Server}Config` directly on this path
   (contrast the mTLS path, `client.rs:659-682` and `server/tls.rs:35-58`, which
   drops to `rustls` + `tokio-rustls` directly; PEM decoding uses the Rustls
   pki-types parser).
-- **Ring provider.** Per `docs/SECURITY.md:61-63`, the Eggress 1.0.8 builders
-  "install the Rustls ring provider as the process default if no provider has
-  been set". Workspace features corroborate: `rustls` with `ring/std/tls12`,
-  `tokio-rustls` with `ring/tls12` (`Cargo.toml:30-31`). Review implication:
-  first TLS build in the process wins the global provider; embedding two TLS
-  stacks with different providers in one process can surprise. Eggtunnel itself
-  "does not install a runtime or tracing subscriber" (`docs/SECURITY.md:63`,
-  `lib.rs:2-5`, roadmap §2 Runtime invariants,
-  `plans/subsystems/reverse-session-roadmap.md:85-93`).
+- **Ring provider.** The ordinary Eggress 1.0.14 builders use an explicit
+  classical ring provider per TLS configuration rather than installing a
+  process-wide default (`docs/SECURITY.md`). Workspace features still request
+  `rustls` with `ring/std/tls12` and `tokio-rustls` with `ring/tls12`. The separate
+  local mTLS construction continues to use the Rustls default-provider API.
+  Eggtunnel itself does not install a runtime or tracing subscriber
+  (`lib.rs:2-5`, roadmap §2 Runtime invariants).
 - **TLS 1.2+.** The `tls12` feature on both `rustls` and `tokio-rustls`
   preserves TLS 1.2 floor alongside 1.3. There is no Eggtunnel-side
   version/cipher allowlist; that policy is delegated to Eggress + rustls
@@ -660,7 +658,7 @@ Properties to hold in review:
 ## 6. Outbound proxy (client-only): CONNECT/SOCKS5 + `__` chains, env credentials
 
 Feature: `outbound-proxy` (`crates/eggtunnel/Cargo.toml:31`, workspace
-`eggress-outbound = "=1.0.8"` with `pproxy-compat`, `Cargo.toml:28`). Docs:
+`eggress-outbound = "=1.0.14"` with `pproxy-compat`, `Cargo.toml:28`). Docs:
 `docs/SUPPORT.md:24`, `docs/SECURITY.md:93-104`, `docs/ARCHITECTURE.md:14-20`.
 
 ### 6.1 Shape
@@ -720,7 +718,7 @@ Feature: `outbound-proxy` (`crates/eggtunnel/Cargo.toml:31`, workspace
 - Multi-hop evidence: one two-hop SOCKS5→HTTP CONNECT end-to-end test
   (`server_tests/proxy.rs:767`,
   `outbound_two_hop_socks5_then_http_connect_routes_end_to_end`);
-  "additional protocol combinations are unverified beyond the Eggress 1.0.8
+  "additional protocol combinations are unverified beyond the Eggress 1.0.14
   public API's typed compatibility layer" (`docs/SUPPORT.md:46-49`).
 
 ### 6.3 TLS+SNI end-to-end, no silent fallback, rejected combos
@@ -763,7 +761,7 @@ Feature: `outbound-proxy` (`crates/eggtunnel/Cargo.toml:31`, workspace
 
 ---
 
-## 7. Eggress dependency direction: what Eggtunnel owns vs provides (pinned =1.0.8)
+## 7. Eggress dependency direction: what Eggtunnel owns vs provides (pinned =1.0.14)
 
 Per `plans/adrs/ADR-0001-session-transport-and-egress-boundary.md` (decision:
 Eggtunnel owns reverse-session semantics, Eggress supplies narrow primitives;
@@ -777,9 +775,9 @@ registry, `ConnectionId` generation/expiry/single-use consumption,
 service/bind/admission ceilings, shutdown/drain, transport **adapter selection**
 (not implementation), secret-free snapshots/diagnostics, embedding API.
 
-**Eggress 1.0.8 provides** (generic primitives, narrow crates only):
+**Eggress 1.0.14 provides** (generic primitives, narrow crates only):
 
-| Eggress crate (=1.0.8) | Supplies | Used at |
+| Eggress crate (=1.0.14) | Supplies | Used at |
 |---|---|---|
 | `eggress-core` | `BoxStream` stream representation | `wire_io.rs:1`, all `read/write_boxed` call sites |
 | `eggress-relay` | `relay_with_options` + `RelayOptions::bounded(16 KiB, policy.timeouts.relay_drain)` opaque byte copy | `client/open.rs:72`, `server/service.rs:124` |
@@ -802,7 +800,7 @@ Boundaries worth asserting in review:
 - Narrow crates + `default-features = false` where applicable
   (`Cargo.toml:26-28`) keep the minimal client slice (`client` + `tls`) free
   of QUIC/WebSocket/proxy code (`ADR-0001` dependency consequence).
-- All Eggress versions are exact (`=1.0.8`), locked in `Cargo.lock` at 1.0.8.
+- All Eggress versions are exact (`=1.0.14`), locked in `Cargo.lock` at 1.0.14.
   Bumping Eggress is a deliberate compat event: re-verify ring-provider
   behavior, QUIC task caps, WS message caps, and outbound error-kind mapping.
 

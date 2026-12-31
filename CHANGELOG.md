@@ -9,6 +9,9 @@ Cutting a release requires a version bump plus a wire-version note (see
 
 ### Changed
 
+- Adopt the complete released Eggress 1.0.14 dependency family in the workspace
+  and embedder fixture. Existing transport features and trust settings remain;
+  no opt-in hybrid policy is enabled by the pin update.
 - Dependency and CI action updates (Dependabot batch): `toml` 1.1 for the CLI,
   `serde_json` 1.0.154, `tokio` 1.53.3, `tokio-rustls` 0.26.6, `zeroize` 1.9.1,
   `actions/upload-artifact` 7.0.2, `actions/download-artifact` 8.0.2,

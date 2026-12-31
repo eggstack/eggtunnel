@@ -87,8 +87,8 @@ Clients verify against the system roots unless `ca_cert` names a bundle, so a
 self-signed server also needs `ca_cert` pointed at the same certificate.
 
 The QUIC profile uses operating-system certificate roots and bearer-token
-authentication. The current Eggress QUIC adapter does not accept custom CA
-bundles or mTLS identity material; `eggtunnel check` rejects those combinations.
+authentication. Eggtunnel does not expose the adapter’s optional TLS override;
+`eggtunnel check` rejects custom CA bundles and mTLS identity material for QUIC.
 The QUIC control endpoint uses UDP on `listen_addr`; approved service listeners
 continue to use TCP.
 
@@ -101,7 +101,7 @@ browser security boundary.
 For clients, `outbound_proxy_env` selects a listener-free Eggress outbound
 chain. Proxying establishes the TCP path before Eggtunnel TLS, so the tunnel
 still authenticates the configured server name end to end. Supported URI
-families in Eggress 1.0.8 include direct, HTTP CONNECT, and SOCKS5; chains
+families in Eggress 1.0.14 include direct, HTTP CONNECT, and SOCKS5; chains
 use the `__` separator. HTTP CONNECT Basic authentication and SOCKS5
 username/password authentication are honored when supplied as URI userinfo;
 credentials remain in the environment variable and are redacted from
